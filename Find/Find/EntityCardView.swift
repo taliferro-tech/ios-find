@@ -11,7 +11,7 @@ typealias StoreAsk = @Sendable (String, String) async -> FindAskResult?
 struct EntityCardView: View {
     /// Every type drawn below. The app sends it with each detect request, so
     /// the backend never sends a card this version can't draw.
-    static let cardTypes = ["game", "word", "sports", "store", "restaurant", "service", "shop", "country", "state", "city", "movie", "tv", "artist", "album", "song", "company", "product", "corporation", "item", "howto"]
+    static let cardTypes = ["game", "word", "sports", "store", "restaurant", "service", "shop", "country", "state", "city", "movie", "tv", "artist", "album", "song", "company", "product", "corporation", "item", "howto", "guide"]
 
     let entity: FindEntity
     let query: String
@@ -26,6 +26,8 @@ struct EntityCardView: View {
     var fetchEntity: EntityFetch = { _, _ in nil }
     /// "Ask this store": a 16Ahead Store shop's own search.
     var askStore: StoreAsk? = nil
+    /// Full guide on a guide card: the Guides screen on that guide's path.
+    var onOpenGuide: (String) -> Void = { _ in }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -33,6 +35,8 @@ struct EntityCardView: View {
                 switch entity.type {
                 case "word":
                     EntityWordCard(entity: entity, fetch: fetch, onSearch: onSearch)
+                case "guide":
+                    EntityGuideCard(entity: entity, fetch: fetch, onSearch: onSearch, onOpenGuide: onOpenGuide)
                 case "howto":
                     EntityHowToCard(entity: entity, fetch: fetch)
                 case "sports":

@@ -8,6 +8,14 @@ struct GuidesView: View {
     let screenWidth: CGFloat
     let onHome: () -> Void
 
+    /// Opens on one guide (a guide card's Full guide); Back goes to the index.
+    init(apiClient: FindAPIClient, screenWidth: CGFloat, initialPath: String? = nil, onHome: @escaping () -> Void) {
+        self.apiClient = apiClient
+        self.screenWidth = screenWidth
+        self.onHome = onHome
+        _openPath = State(initialValue: initialPath)
+    }
+
     @State private var index: FindGuidesIndex?
     @State private var indexFailed = false
     @State private var category: String?
