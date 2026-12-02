@@ -7,6 +7,8 @@ struct SearchView: View {
     @ObservedObject private var watchStore: FindWatchStore
     @StateObject private var tiltNav = TiltNavigationService()
     @State private var selectedTab: BottomTab = .home
+    /// The guide the Guides tab opens on (a guide card's Full guide).
+    @State private var guidesStartPath: String?
     @State private var showingShareSheet = false
     @State private var showingSearchScreen = true
     /// Daily Find sheet (home entry, and the banner while playing).
@@ -109,11 +111,12 @@ struct SearchView: View {
                     case .share:
                         shareView(screenWidth: geometry.size.width)
                     case .guides:
-                        GuidesView(apiClient: viewModel.apiClient, screenWidth: geometry.size.width) {
+                        GuidesView(apiClient: viewModel.apiClient, screenWidth: geometry.size.width, initialPath: guidesStartPath) {
                             viewModel.resetSearch()
                             showingSearchScreen = true
                             selectedTab = .home
                         }
+                        .id(guidesStartPath ?? "")
                     }
                 }
                 if showStickyPills {
@@ -855,7 +858,11 @@ struct SearchView: View {
                         Task { await viewModel.runSearch() }
                     },
                     fetchEntity: viewModel.entityFetcher(),
-                    askStore: viewModel.storeAsker()
+                    askStore: viewModel.storeAsker(),
+                    onOpenGuide: { path in
+                        guidesStartPath = path
+                        selectedTab = .guides
+                    }
                 )
                 feedbackRow(meta: entityFooterNote(entity))
             }
@@ -870,6 +877,7 @@ struct SearchView: View {
     private func entityFooterNote(_ entity: FindEntity) -> String {
         switch entity.type {
         case "word": return "Definitions from Wiktionary · CC BY-SA"
+        case "guide": return "A 16Ahead guide to independent shops · reviewed by our team"
         case "sports": return "Scores and stats from ESPN"
         case "game": return "Schedule, live score and stats from ESPN"
         case "restaurant": return "Hours, photos and reviews from Google · videos from YouTube"
@@ -1813,6 +1821,8 @@ struct SearchView: View {
                         selectedTab = .share
                         prepareShare()
                     } else {
+                        // The Guides tab itself opens on the index.
+                        if tab == .guides { guidesStartPath = nil }
                         selectedTab = tab
                     }
                 } label: {
