@@ -40,6 +40,32 @@ struct MarketStripContent: Hashable {
 @MainActor
 final class MarketStripLoader {
     static let shared = MarketStripLoader()
+
+    // Words that say how or where to shop, not what for.
+    private static let notTheThing: Set<String> = ["cheap", "cheapest", "best", "top", "near", "me", "in", "the", "a", "an", "for", "buy", "where", "to", "online", "deal", "deals", "sale", "affordable", "discount", "new", "used", "good", "great", "and", "of", "with", "under", "low", "price", "prices", "shop", "shops", "store", "stores"]
+
+    private static func stems(_ text: String) -> [String] {
+        text.lowercased()
+            .split { !($0.isLetter || $0.isNumber) }
+            .map(String.init)
+            .filter { $0.count >= 3 }
+            .map { word in
+                if word.hasSuffix("es") { return String(word.dropLast(2)) }
+                if word.hasSuffix("s") { return String(word.dropLast()) }
+                return word
+            }
+    }
+
+    /// A listed shop's product shows only when its name shares a word with
+    /// what was searched for ("Ribbon Heel" for "heels"). The listed-shop
+    /// search also matches "cheap" or the city, which put hair claws under
+    /// "cheap dentures seattle" (web: namesTheThing in market-strip).
+    static func namesTheThing(_ title: String, _ query: String) -> Bool {
+        let wanted = stems(query).filter { !notTheThing.contains($0) }
+        if wanted.isEmpty { return true }
+        let named = stems(title)
+        return wanted.contains { word in named.contains { $0 == word || $0.hasPrefix(word) } }
+    }
     private var cache: [String: MarketStripContent] = [:]
 
     func content(for query: String) async -> MarketStripContent {
@@ -62,7 +88,7 @@ final class MarketStripLoader {
             if withImages.isEmpty {
                 // Listed shops' photos are sometimes http://, which ATS would block.
                 content.listings = Array((body.listingItems ?? [])
-                    .filter { !($0.image ?? "").isEmpty && ($0.url.hasPrefix("https://") || $0.url.hasPrefix("http://")) }
+                    .filter { !($0.image ?? "").isEmpty && ($0.url.hasPrefix("https://") || $0.url.hasPrefix("http://")) && Self.namesTheThing($0.title, query) }
                     .map { item in
                         MarketListingItem(
                             id: item.id, title: item.title, priceCents: item.priceCents,
