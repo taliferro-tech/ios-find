@@ -890,6 +890,8 @@ struct SearchView: View {
         case "artist" where entity.id.hasPrefix("tm."): return "A Taliferro Music artist"
         case "artist", "album", "song": return "Facts from Wikidata · tracks and previews from Apple Music"
         case "company", "product": return "Taliferro Tech · first-party listing"
+        // Read from the company's own site ("site:eastseattlepartners.com"; web: entityFooterNote).
+        case "corporation" where entity.id.hasPrefix("site:"): return "Facts from \(entity.id.dropFirst(5)), the company's own website"
         case "corporation": return "Facts from Wikidata and the SEC · market data from Yahoo Finance and Nasdaq"
         case "item": return "Prices from store pages, which may have changed · scores from the reviewers"
         default: return "Hours, locations and ratings from Google"

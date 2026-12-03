@@ -353,6 +353,15 @@ struct FindSearchResponse: Codable, Hashable {
     var score: FindScoreAward? = nil
     /// Daily Find: this search counted toward today's question.
     var daily: FindDailySearch? = nil
+    /// "See denturists near Vancouver, BC": a question that names a place and
+    /// leads to hiring someone there. Tapping runs `query` (web: localOffer).
+    var localOffer: FindLocalOffer? = nil
+}
+
+struct FindLocalOffer: Codable, Hashable {
+    let service: String
+    let place: String
+    let query: String
 }
 
 // MARK: - Daily Find (backend findDaily.service.js; web find-daily.service.ts)

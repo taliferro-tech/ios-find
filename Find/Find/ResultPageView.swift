@@ -143,6 +143,24 @@ struct ResultPageView: View {
                     nextPreview(next)
                 }
 
+                // A question naming a place offers that place's providers;
+                // Google is only asked on the tap (web: .find-local-offer).
+                if isGroundedAnswerSlide, let offer = response.localOffer, let followupActions {
+                    Button {
+                        followupActions.search(offer.query)
+                    } label: {
+                        Label("See \(offer.service) near \(offer.place)", systemImage: "mappin.and.ellipse")
+                            .font(Theme.font(15, weight: .semibold))
+                            .foregroundStyle(Theme.text)
+                            .multilineTextAlignment(.leading)
+                            .padding(.horizontal, 18)
+                            .padding(.vertical, 10)
+                            .background(Theme.surface, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.top, 6)
+                }
+
                 if !response.isHeadline, let followupActions {
                     followupBox(followupActions)
                 }
