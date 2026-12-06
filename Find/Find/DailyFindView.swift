@@ -30,7 +30,7 @@ struct DailyFindView: View {
                             muted("No Daily Find today. Check back tomorrow.")
                         }
                     } else if store.isLoading {
-                        ProgressView("Loading today\u{2019}s question\u{2026}")
+                        SixteenAheadInlineLoader(title: "Loading today\u{2019}s question\u{2026}")
                     }
 
                     if !store.message.isEmpty {

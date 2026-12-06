@@ -16,5 +16,12 @@
 			</array>
 		</dict>
 	</array>
+	<!-- 16Ahead launch colour (light #F3F4F7, dark #0E0F14), so the app doesn't
+	     flash white before the first screen. -->
+	<key>UILaunchScreen</key>
+	<dict>
+		<key>UIColorName</key>
+		<string>LaunchBackground</string>
+	</dict>
 </dict>
 </plist>

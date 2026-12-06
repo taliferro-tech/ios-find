@@ -20,7 +20,7 @@ struct ShareView: View {
                     }
 
                     if model.isLoading {
-                        ProgressView("Finding the strongest result…")
+                        SixteenAheadInlineLoader(title: "Finding the strongest result…")
                             .frame(maxWidth: .infinity)
                             .padding(.top, 24)
                     } else if let answer = model.answer {

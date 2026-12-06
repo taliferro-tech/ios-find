@@ -76,7 +76,7 @@ struct GuidesView: View {
                     } else if indexFailed {
                         GuidesRetry(message: "Guides are unavailable right now.") { Task { await loadIndex() } }
                     } else {
-                        ProgressView()
+                        SixteenAheadMark(size: 64)
                             .frame(maxWidth: .infinity, minHeight: 240)
                     }
                 }
@@ -173,7 +173,7 @@ private struct GuideDetailView: View {
                     GuidesRetry(message: "That guide is unavailable right now.") { Task { await load() } }
                         .padding(.horizontal, 18)
                 } else {
-                    ProgressView().frame(maxWidth: .infinity, minHeight: 240)
+                    SixteenAheadMark(size: 64).frame(maxWidth: .infinity, minHeight: 240)
                 }
             }
         }
