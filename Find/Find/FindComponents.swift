@@ -15,6 +15,10 @@ final class FindFeedbackStore: ObservableObject {
     @Published private(set) var sentQueries: Set<String> = []
     /// Points the latest rating earned, by query (Find Score).
     @Published private(set) var pointsByQuery: [String: Int] = [:]
+    /// The saved rating's id by query, for the optional comment (web #55).
+    @Published private(set) var feedbackIds: [String: String] = [:]
+    /// Queries whose comment was sent or skipped, or whose rating failed.
+    @Published private(set) var commentDone: Set<String> = []
     /// Gets what a rating earned (Find Score), on the main actor.
     var onScore: ((FindScoreAward) -> Void)?
     private let apiClient: FindAPIClient
@@ -31,13 +35,43 @@ final class FindFeedbackStore: ObservableObject {
         pointsByQuery[Self.key(query)] ?? 0
     }
 
+    /// After a rating: ask for an optional comment until it's sent.
+    func asksForComment(_ query: String) -> Bool {
+        let key = Self.key(query)
+        return sentQueries.contains(key) && !commentDone.contains(key)
+    }
+
+    func canSendComment(_ query: String) -> Bool {
+        feedbackIds[Self.key(query)] != nil
+    }
+
+    /// Sends the comment on the rating; empty just says thanks.
+    func sendComment(_ comment: String, query: String) {
+        let key = Self.key(query)
+        commentDone.insert(key)
+        let text = comment.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty, let id = feedbackIds[key] else { return }
+        Task { [apiClient] in
+            try? await apiClient.addFeedbackComment(feedbackId: id, comment: String(text.prefix(2000)))
+        }
+    }
+
     func send(_ rating: FindFeedbackRating, query: String, queryType: FindQueryType) {
         let key = Self.key(query)
         guard !key.isEmpty, !sentQueries.contains(key) else { return }
         sentQueries.insert(key)
         let request = FindFeedbackRequest(rating: rating, comment: nil, query: query, queryType: queryType.rawString)
         Task { [weak self, apiClient] in
-            guard let score = try? await apiClient.submitFeedback(request) else { return }
+            guard let response = try? await apiClient.submitFeedback(request) else {
+                self?.commentDone.insert(key)
+                return
+            }
+            if let id = response.id, !id.isEmpty {
+                self?.feedbackIds[key] = id
+            } else {
+                self?.commentDone.insert(key)
+            }
+            guard let score = response.score else { return }
             self?.pointsByQuery[key] = score.points
             self?.onScore?(score)
         }
@@ -78,14 +112,53 @@ struct FindFeedbackRow: View {
     var meta: String?
     @Environment(\.findRefining) private var refining
     @Environment(\.findResultPoints) private var resultPoints
+    @State private var comment = ""
+    @FocusState private var commentFocused: Bool
 
     var body: some View {
         if !refining { row }
     }
 
+    /// "Thanks! Anything missing, or why wasn't it right? (optional)" with a box and Send (web #55).
+    private var commentBox: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            (Text("Thanks! Anything missing, or why wasn't it right? ") + Text("(optional)").foregroundColor(Theme.muted.opacity(0.75)))
+                .font(Theme.font(13))
+                .foregroundStyle(Theme.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 8) {
+                TextField("Tell us more…", text: $comment)
+                    .font(Theme.font(15))
+                    .focused($commentFocused)
+                    .submitLabel(.send)
+                    .onSubmit(sendComment)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .background(Theme.surface, in: Capsule())
+                Button("Send", action: sendComment)
+                    .font(Theme.font(13, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .background(Theme.blue, in: Capsule())
+                    .buttonStyle(.plain)
+                    .disabled(!store.canSendComment(query))
+                    .opacity(store.canSendComment(query) ? 1 : 0.5)
+            }
+        }
+    }
+
+    private func sendComment() {
+        commentFocused = false
+        store.sendComment(comment, query: query)
+        comment = ""
+    }
+
     private var row: some View {
         VStack(alignment: .leading, spacing: 10) {
-            if store.isSent(query) {
+            if store.asksForComment(query) {
+                commentBox
+            } else if store.isSent(query) {
                 let earned = store.points(for: query)
                 Text(earned > 0 ? "Thanks for the feedback. +\(earned) points" : "Thanks for the feedback.")
                     .font(Theme.font(13))

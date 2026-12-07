@@ -17,6 +17,9 @@ struct EntityCompanyCard: View {
     private var summary: FindEntitySummary? { sections.value("summary", as: FindEntitySummary.self) }
     private var market: FindCompanyMarket? { sections.value("market", as: FindCompanyMarket.self) }
     private var youtube: FindCardVideos? { sections.value("videos", as: FindCardVideos.self) }
+    /// Another company's headlines this week (web #48): News opens them in the card.
+    private var news: [FindEntityArticle] { sections.value("news", as: FindEntityNewsSection.self)?.articles ?? [] }
+    @State private var showNews = false
 
     /// Another company or a product to buy: not ours, so videos come from YouTube.
     private var isExternal: Bool { entity.type == "corporation" || entity.type == "item" }
@@ -24,7 +27,7 @@ struct EntityCompanyCard: View {
 
     private var sectionNames: [String] {
         switch entity.type {
-        case "corporation": return ["overview", "summary", "market", "videos"]
+        case "corporation": return ["overview", "summary", "market", "videos", "news"]
         case "item": return ["overview", "summary", "videos"]
         default: return ["overview", "summary"]
         }
@@ -54,6 +57,8 @@ struct EntityCompanyCard: View {
             if let panel = overview?.panel { panelView(panel) }
 
             VStack(spacing: 10) { disclosures }
+
+            if showNews, !news.isEmpty { newsPanel }
 
             EntityActionTiles(actions: actions)
         }
@@ -349,8 +354,60 @@ struct EntityCompanyCard: View {
 
     private var actions: [EntityAction] {
         (overview?.actions ?? []).compactMap { action in
-            EntityAction(action.shortLabel ?? action.label, systemImage: actionIcon(action.kind), url: FindWebURL.resolve(action.url)?.absoluteString)
+            let label = action.shortLabel ?? action.label
+            // News stays in Find once there are headlines; without any it links out.
+            if action.kind == "news", !news.isEmpty {
+                return EntityAction(label, systemImage: actionIcon(action.kind)) {
+                    withAnimation(.easeInOut(duration: 0.2)) { showNews.toggle() }
+                }
+            }
+            return EntityAction(label, systemImage: actionIcon(action.kind), url: FindWebURL.resolve(action.url)?.absoluteString)
         }
+    }
+
+    /// "Latest news": photo, headline, outlet and time; each opens the publisher's article.
+    private var newsPanel: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            EntityListTitle(text: "Latest news")
+            ForEach(news, id: \.self) { article in
+                if let link = URL(string: article.url) {
+                    Link(destination: link) { newsRow(article) }.buttonStyle(.plain)
+                } else {
+                    newsRow(article)
+                }
+            }
+        }
+        .transition(.opacity)
+    }
+
+    private func newsRow(_ article: FindEntityArticle) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            if let url = FindWebURL.resolve(article.imageUrl) {
+                AsyncImage(url: url) { phase in
+                    if case .success(let image) = phase {
+                        image.resizable().scaledToFill()
+                    } else {
+                        Theme.surface2
+                    }
+                }
+                .frame(width: 72, height: 54)
+                .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+            }
+            VStack(alignment: .leading, spacing: 3) {
+                Text(article.headline)
+                    .font(Theme.font(15, weight: .semibold))
+                    .foregroundStyle(Theme.text)
+                    .lineLimit(3)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(([article.source, FindEntityFormat.ago(article.published)] as [String?]).compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
+                    .font(Theme.font(13))
+                    .foregroundStyle(Theme.muted)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, 10)
+        .overlay(alignment: .top) { Rectangle().fill(Theme.surface2).frame(height: 1) }
+        .contentShape(Rectangle())
     }
 
     private func actionIcon(_ kind: String) -> String {

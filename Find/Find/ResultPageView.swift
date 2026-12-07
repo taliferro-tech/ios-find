@@ -171,7 +171,7 @@ struct ResultPageView: View {
 
                 // 16Ahead Store's "From local stores": shopping searches only, under the result.
                 if response.shoppingIntent == true {
-                    MarketStripView(query: response.query)
+                    MarketStripView(query: storeStripQuery)
                 }
 
                 FindFeedbackRow(
@@ -458,6 +458,12 @@ struct ResultPageView: View {
 
     // MARK: - Actions
 
+    /// The Store strip searches the thing to buy ("dress shoes"), not the whole sentence.
+    private var storeStripQuery: String {
+        let product = (response.productQuery ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        return product.isEmpty ? response.query : product
+    }
+
     /// Only actions whose data exists. Any result with a link gets Site + Copy;
     /// a place (hours, address, phone, or a local search) also gets Apple Maps
     /// first, plus Call when there's a phone number - Go · Call · Site · Copy.
@@ -475,10 +481,16 @@ struct ResultPageView: View {
         }
 
         var actions: [FindAction] = []
-        if isPlace, let mapsURL = appleMapsURL {
+        // A guide shop in a nearby list: its store page in Find comes first, and
+        // there's no Go or Point (we only know its city, not its address). Web #49.
+        let guideQuery = result.isGuideShop == true ? (result.findQuery ?? "").trimmingCharacters(in: .whitespacesAndNewlines) : ""
+        if !guideQuery.isEmpty, let followupActions {
+            actions.append(FindAction(id: "store-page", shortLabel: "Store", systemImage: "storefront", kind: .run { followupActions.search(guideQuery) }))
+        }
+        if guideQuery.isEmpty, isPlace, let mapsURL = appleMapsURL {
             actions.append(FindAction(id: "maps", shortLabel: "Go", systemImage: "location.fill", kind: .open(mapsURL)))
         }
-        if !pointTargets.isEmpty {
+        if guideQuery.isEmpty, !pointTargets.isEmpty {
             actions.append(FindAction(id: "point", shortLabel: "Point", systemImage: "location.north.line", kind: .run { showingPointer = true }))
         }
         if let phoneURL {
@@ -748,19 +760,8 @@ struct ResultPageView: View {
         return Color.clear
             .frame(width: width, height: height)
             .overlay(alignment: Alignment(horizontal: .center, vertical: .heroFocus)) {
-                AsyncImage(url: url) { phase in
-                    switch phase {
-                    case .success(let image):
-                        image.resizable().scaledToFill()
-                            .frame(minWidth: width, minHeight: height)
-                    case .failure:
-                        Color.clear.onAppear { ownImageFailed = true }
-                    default:
-                        Rectangle().fill(Theme.surface2)
-                            .frame(width: width, height: height)
-                    }
-                }
-                .alignmentGuide(.heroFocus) { $0.height * 0.25 }
+                HeroPhoto(url: url, width: width, height: height) { ownImageFailed = true }
+                    .alignmentGuide(.heroFocus) { $0.height * 0.25 }
             }
             .clipped()
             .background(Theme.surface2)
@@ -1225,4 +1226,50 @@ private extension VerticalAlignment {
     }
 
     static let heroFocus = VerticalAlignment(HeroFocus.self)
+}
+
+/// The big photo slot needs a photo (web #57). A logo-sized picture
+/// (eastseattlepartners.com's 237x48 white logo) stretched into it is a blur,
+/// so one under 320x160 pixels or wider than 4:1 is rejected like a failed
+/// load, and the result shows the thumbnail or text-only layout instead.
+private struct HeroPhoto: View {
+    let url: URL
+    let width: CGFloat
+    let height: CGFloat
+    let onReject: () -> Void
+    @State private var image: UIImage?
+
+    var body: some View {
+        Group {
+            if let image {
+                Image(uiImage: image).resizable().scaledToFill()
+                    .frame(minWidth: width, minHeight: height)
+            } else {
+                Rectangle().fill(Theme.surface2)
+                    .frame(width: width, height: height)
+            }
+        }
+        .task(id: url) { await load() }
+    }
+
+    private func load() async {
+        image = nil
+        guard let (data, response) = try? await URLSession.shared.data(from: url),
+              (response as? HTTPURLResponse).map({ (200...299).contains($0.statusCode) }) ?? true,
+              let loaded = UIImage(data: data) else {
+            if !Task.isCancelled { onReject() }
+            return
+        }
+        let pixelWidth = loaded.size.width * loaded.scale
+        let pixelHeight = loaded.size.height * loaded.scale
+        if Self.isPhoto(width: pixelWidth, height: pixelHeight) {
+            image = loaded
+        } else {
+            onReject()
+        }
+    }
+
+    static func isPhoto(width: CGFloat, height: CGFloat) -> Bool {
+        width >= 320 && height >= 160 && width / max(height, 1) <= 4
+    }
 }

@@ -246,6 +246,9 @@ struct FindRankedResult: Codable, Identifiable, Hashable {
     // Set on News/Sports headlines served from the hourly RSS snapshot.
     let rssSource: String?
     let publishedAt: String?
+    // A shop in our Store guides, in a nearby list; findQuery opens its store page (web #49).
+    var isGuideShop: Bool? = nil
+    var findQuery: String? = nil
 
     // isFirstParty is absent on RSS-backed results (e.g. queryType "news") -
     // the web app's FindRankedResult interface already marks it `?:
@@ -271,6 +274,8 @@ struct FindRankedResult: Codable, Identifiable, Hashable {
         reasons = try container.decodeIfPresent([String].self, forKey: .reasons)
         rssSource = try container.decodeIfPresent(String.self, forKey: .rssSource)
         publishedAt = try container.decodeIfPresent(String.self, forKey: .publishedAt)
+        isGuideShop = try container.decodeIfPresent(Bool.self, forKey: .isGuideShop)
+        findQuery = try container.decodeIfPresent(String.self, forKey: .findQuery)
     }
 }
 
@@ -356,6 +361,8 @@ struct FindSearchResponse: Codable, Hashable {
     /// "See denturists near Vancouver, BC": a question that names a place and
     /// leads to hiring someone there. Tapping runs `query` (web: localOffer).
     var localOffer: FindLocalOffer? = nil
+    /// A nearby shopping search's thing to buy ("dress shoes"), for the Store strip (web #49).
+    var productQuery: String? = nil
 }
 
 struct FindLocalOffer: Codable, Hashable {
@@ -454,7 +461,14 @@ struct FindFeedbackRequest: Encodable {
 
 struct FindFeedbackResponse: Decodable {
     let success: Bool?
+    /// The saved rating, so a comment can be added to it.
+    var id: String? = nil
     var score: FindScoreAward? = nil
+}
+
+struct FindFeedbackCommentRequest: Encodable {
+    let feedbackId: String
+    let comment: String
 }
 
 // MARK: - Find Score (web: find-experience.service.ts; backend findScore.service.js)

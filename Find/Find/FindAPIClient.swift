@@ -198,11 +198,16 @@ final class FindAPIClient: @unchecked Sendable {
     }
 
     @discardableResult
-    func submitFeedback(_ payload: FindFeedbackRequest) async throws -> FindScoreAward? {
+    func submitFeedback(_ payload: FindFeedbackRequest) async throws -> FindFeedbackResponse {
         var request = payload
         request.deviceId = FindDevice.id
         request.timeZone = TimeZone.current.identifier
-        return try await post(path: "find/feedback", payload: request, responseType: FindFeedbackResponse.self).score
+        return try await post(path: "find/feedback", payload: request, responseType: FindFeedbackResponse.self)
+    }
+
+    /// Adds the optional comment to a rating already sent: no second rating, no points.
+    func addFeedbackComment(feedbackId: String, comment: String) async throws {
+        _ = try await postData(path: "find/feedback", payload: FindFeedbackCommentRequest(feedbackId: feedbackId, comment: comment))
     }
 
     // MARK: Crews
