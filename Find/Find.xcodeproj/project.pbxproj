@@ -76,6 +76,13 @@
 			);
 			target = 8C0DC38A307B514D00B28393 /* FindWidgetExtension */;
 		};
+		8C0DC3A1307C0A0000B28393 /* Exceptions for "Find" folder in "FindShare" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				SixteenAheadPreloader.swift,
+			);
+			target = 8C0DC375307B505A00B28393 /* FindShare */;
+		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -99,6 +106,7 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				8C0DC3A0307C0A0000B28393 /* Exceptions for "Find" folder in "FindWidgetExtension" target */,
+				8C0DC3A1307C0A0000B28393 /* Exceptions for "Find" folder in "FindShare" target */,
 			);
 			path = Find;
 			sourceTree = "<group>";
@@ -344,7 +352,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = FindShare/FindShare.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 17;
 				DEVELOPMENT_TEAM = 6377FLHLAG;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = FindShare/Info.plist;
@@ -375,7 +383,7 @@
 			buildSettings = {
 				CODE_SIGN_ENTITLEMENTS = FindShare/FindShare.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 17;
 				DEVELOPMENT_TEAM = 6377FLHLAG;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = FindShare/Info.plist;
@@ -408,7 +416,7 @@
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CODE_SIGN_ENTITLEMENTS = FindWidgetExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 17;
 				DEVELOPMENT_TEAM = 6377FLHLAG;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = FindWidget/Info.plist;
@@ -441,7 +449,7 @@
 				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
 				CODE_SIGN_ENTITLEMENTS = FindWidgetExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 17;
 				DEVELOPMENT_TEAM = 6377FLHLAG;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = FindWidget/Info.plist;
@@ -593,7 +601,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Find/Find.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 17;
 				DEVELOPMENT_TEAM = 6377FLHLAG;
 				ENABLE_PREVIEWS = YES;
 				FIND_API_BASE_URL = "https://api.taliferro.tech/api";
@@ -606,7 +614,7 @@
 				INFOPLIST_KEY_NSMotionUsageDescription = "Find uses Motion & Fitness, only if you turn on \"Adapt to what I'm doing\", to read answers aloud while you drive and show walking times while you walk. It stays on your phone.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = NO;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -634,7 +642,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_ENTITLEMENTS = Find/Find.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 16;
+				CURRENT_PROJECT_VERSION = 17;
 				DEVELOPMENT_TEAM = 6377FLHLAG;
 				ENABLE_PREVIEWS = YES;
 				FIND_API_BASE_URL = "https://api.taliferro.tech/api";
@@ -647,7 +655,7 @@
 				INFOPLIST_KEY_NSMotionUsageDescription = "Find uses Motion & Fitness, only if you turn on \"Adapt to what I'm doing\", to read answers aloud while you drive and show walking times while you walk. It stays on your phone.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = NO;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (

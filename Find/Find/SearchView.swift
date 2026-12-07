@@ -324,7 +324,7 @@ struct SearchView: View {
                     } label: {
                         Group {
                             if viewModel.isLoading {
-                                ProgressView().tint(.white)
+                                SixteenAheadButtonSpinner()
                             } else {
                                 Text("Find")
                                     .font(Theme.font(17, weight: .bold))
@@ -439,8 +439,8 @@ struct SearchView: View {
             } else if viewModel.isLoading {
                 VStack(spacing: 16) {
                     TimelineView(.periodic(from: .now, by: 0.1)) { context in
-                        ProgressView("\(viewModel.searchStageText) \(Self.elapsed(since: viewModel.searchStartedAt, at: context.date))s")
-                            .tint(Theme.accent)
+                        SixteenAheadInlineLoader(title: viewModel.searchStageText,
+                                                 detail: "\(Self.elapsed(since: viewModel.searchStartedAt, at: context.date))s")
                     }
                     readyNotice
                 }
@@ -939,8 +939,7 @@ struct SearchView: View {
                     ZStack {
                         Theme.background.opacity(0.72)
                         VStack(spacing: 12) {
-                            ProgressView()
-                                .scaleEffect(1.15)
+                            SixteenAheadMark(size: 56)
                             Text("Refining result…")
                                 .font(Theme.font(15, weight: .semibold))
                                 .foregroundStyle(Theme.subtext)
@@ -993,7 +992,7 @@ struct SearchView: View {
     private var refiningStatus: some View {
         TimelineView(.periodic(from: .now, by: 0.1)) { context in
             HStack(spacing: 8) {
-                ProgressView().controlSize(.small)
+                SixteenAheadMark(size: 20, showNumber: false)
                 Text("\(viewModel.searchStageText) \(Self.elapsed(since: viewModel.searchStartedAt, at: context.date))s")
                     .font(Theme.font(13))
                     .foregroundStyle(Theme.muted)
@@ -1733,7 +1732,7 @@ struct SearchView: View {
             } label: {
                 Group {
                     if viewModel.isLoading {
-                        ProgressView().tint(.white)
+                        SixteenAheadButtonSpinner()
                     } else {
                         Text("Find")
                             .font(Theme.font(15, weight: .bold))
@@ -1943,8 +1942,7 @@ struct SearchView: View {
                     Group {
                         if viewModel.isLoading && pill == activePill {
                             HStack(spacing: 8) {
-                                ProgressView()
-                                    .controlSize(.small)
+                                SixteenAheadMark(size: 18, showNumber: false)
                                 Text(label)
                             }
                         } else {

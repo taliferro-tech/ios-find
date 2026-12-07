@@ -763,7 +763,7 @@ private struct PlacePhotoViewer: View {
                             switch phase {
                             case .success(let image): image.resizable().scaledToFit()
                             case .failure: Image(systemName: "photo").font(.system(size: 40)).foregroundStyle(.white.opacity(0.5))
-                            default: ProgressView().tint(.white)
+                            default: SixteenAheadMark(size: 40, showNumber: false, inkOverride: .white)
                             }
                         }
                         .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
